@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>CELFRANK | Gestión Comercial</title>
+<style>
+:root{
+  --bg:#ffffff;
+  --sidebar-bg:#f2f9f3;
+  --panel:#ffffff;
+  --panel2:#f7fbf8;
+  --line:#d6ead9;
+  --text:#0c3b1c;
+  --muted:#4e6e58;
+  --green-light:#4cc618;
+  --green-soft:#e4f7e7;
+  --green-dark:#0c3b1c;
+  --red:#e11d48;
+  --shadow:0 8px 24px rgba(12, 59, 28, 0.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-columns:265px 1fr;min-height:100vh}
+
+/* Login Screen */
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(180deg,#f5fbf6 0%,#ffffff 100%)}
+.login-card{width:100%;max-width:410px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:0 16px 40px rgba(12,59,28,0.09)}
+.login-logo{display:flex;justify-content:center;margin-bottom:16px}
+.login-logo svg{width:100%;max-width:190px;height:auto;display:block}
+.login-card h1{margin:0 0 6px;font-size:22px;text-align:center;color:var(--green-dark)}
+.login-card p{margin:0 0 22px;font-size:13px;text-align:center;color:var(--muted)}
+.login-error{background:#ffe4e6;border:1px solid #fecdd3;color:var(--red);border-radius:10px;padding:10px 12px;font-size:12px;font-weight:600;margin-bottom:14px}
+
+/* Sidebar */
+.sidebar{background:var(--sidebar-bg);border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:24px}
+.brand{display:flex;flex-direction:column;align-items:center;padding:4px;background:#ffffff;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 12px rgba(12,59,28,0.04)}
+.brand svg{width:100%;max-width:210px;height:auto;display:block}
+.nav-label{font-size:10px;color:var(--muted);letter-spacing:1.7px;font-weight:800;padding:0 12px;margin-bottom:8px}
+.nav{display:grid;gap:6px}
+.nav button{border:0;background:transparent;color:var(--muted);text-align:left;padding:12px;border-radius:11px;display:flex;align-items:center;gap:12px;font-weight:600;transition:.2s}
+.nav button:hover,.nav button.active{background:var(--green-soft);color:var(--green-dark)}
+.nav button.active{box-shadow:inset 4px 0 var(--green-light);background:#d5f2da}
+.nav .ico{width:22px;text-align:center;font-size:17px;color:var(--green-light)}
+.nav button.active .ico{color:var(--green-dark)}
+.side-note{margin-top:auto;background:#ffffff;border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--muted);font-size:12px}
+.side-note b{color:var(--green-dark);display:block;margin-bottom:4px}
+
+/* Main Content */
+.main{min-width:0;padding:28px clamp(16px,3vw,42px) 45px;background:#ffffff}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px;border-bottom:1px solid var(--line);padding-bottom:18px}
+.eyebrow{color:var(--green-light);font-size:11px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}
+.topbar h1{margin:4px 0 0;font-size:clamp(23px,3vw,32px);letter-spacing:-.8px;color:var(--green-dark)}
+.top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.status{border:1px solid #bce6c3;background:var(--green-soft);color:var(--green-dark);padding:8px 14px;border-radius:30px;font-size:12px;font-weight:600}
+.status span{color:var(--green-light)}
+.user-badge{font-size:12px;font-weight:700;color:var(--green-dark);background:var(--panel2);border:1px solid var(--line);padding:7px 12px;border-radius:30px}
+.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--green-dark),var(--green-light));color:#ffffff;font-weight:800;box-shadow:0 4px 10px rgba(76,198,24,0.25)}
+
+/* Dashboard & Cards */
+.page{display:none}.page.active{display:block}
+.welcome{color:var(--muted);margin:-14px 0 24px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:600}
+.stat-icon{width:36px;height:36px;border-radius:11px;background:var(--green-soft);display:grid;place-items:center;color:var(--green-light);font-size:18px}
+.stat strong{display:block;font-size:27px;margin:12px 0 2px;color:var(--green-dark)}
+.stat small{color:var(--muted)}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:21px;margin-bottom:18px;box-shadow:var(--shadow)}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+.panel h2{font-size:17px;margin:0;color:var(--green-dark)}
+.panel-sub{color:var(--muted);font-size:12px;margin-top:4px}
+.pill{font-size:11px;font-weight:700;color:var(--green-dark);background:var(--green-soft);border:1px solid #c3e8c9;padding:6px 11px;border-radius:30px}
+
+.module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.module-card{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:18px;cursor:pointer;transition:.2s}
+.module-card:hover{transform:translateY(-3px);border-color:var(--green-light);background:#ffffff;box-shadow:0 10px 25px rgba(76,198,24,0.1)}
+.module-card .big{width:42px;height:42px;border-radius:12px;background:var(--green-soft);color:var(--green-light);display:grid;place-items:center;font-size:21px}
+.module-card h3{margin:12px 0 4px;font-size:15px;color:var(--green-dark)}
+.module-card p{margin:0;color:var(--muted);font-size:12px}
+
+/* Forms */
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px;color:var(--green-dark);font-weight:700}
+.field input,.field select,.field textarea,.search{width:100%;background:#ffffff;border:1px solid #c5dec9;border-radius:10px;color:var(--text);padding:11px 12px;outline:none;min-width:0;transition:.2s}
+.field input:focus,.field select:focus,.field textarea:focus,.search:focus{border-color:var(--green-light);box-shadow:0 0 0 3px rgba(76,198,24,0.18)}
+.field input[readonly]{background:#f3f8f4;color:var(--muted)}
+.field input::placeholder,.field textarea::placeholder{color:#94ad9b}
+.field small{font-size:11px;color:var(--muted)}
+.field small.error{color:var(--red)}
+.field small.valid{color:#15803d}
+.field input.invalid,.field select.invalid{border-color:var(--red)}
+.field input.valid{border-color:var(--green-light)}
+
+/* Buttons */
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.btn{border:1px solid transparent;border-radius:10px;padding:10px 16px;font-weight:750;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.2s}
+.btn.primary{background:linear-gradient(135deg,var(--green-light),#3aa80e);color:#ffffff;box-shadow:0 6px 16px rgba(76,198,24,0.28)}
+.btn.primary:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
+.btn.secondary{background:var(--green-soft);border-color:#bfe3c5;color:var(--green-dark)}
+.btn.ghost{background:#ffffff;border-color:#c5dec9;color:var(--muted)}
+.btn.ghost:hover{color:var(--green-dark);border-color:var(--green-light)}
+.btn.danger{background:#ffe4e6;border-color:#fecdd3;color:var(--red)}
+.btn:hover:not(:disabled){filter:brightness(1.04);transform:translateY(-1px)}
+
+/* Tables */
+.table-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}
+.search{max-width:310px;padding:9px 12px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:650px;background:#ffffff}
+th,td{text-align:left;padding:12px 13px;border-bottom:1px solid #e6f2e8;font-size:12px;white-space:nowrap}
+th{background:var(--sidebar-bg);color:var(--green-dark);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px}
+td{color:#1e3a28}
+tbody tr:hover{background:#f7fbf8}
+tbody tr:last-child td{border-bottom:0}
+.empty{text-align:center;color:var(--muted);padding:30px}
+.row-actions{display:flex;gap:6px}
+.mini{padding:6px 10px;font-size:11px;font-weight:600;border-radius:7px;border:1px solid #bfe3c5;background:var(--green-soft);color:var(--green-dark)}
+.mini:hover{background:#d1f0d6}
+.mini.delete{background:#ffe4e6;border-color:#fecdd3;color:var(--red)}
+.mini.delete:hover{background:#fecdd3}
+
+/* Notices, Modal & Toast */
+.notice{border:1px solid #bfe3c5;background:var(--sidebar-bg);color:var(--green-dark);border-radius:11px;padding:13px 15px;font-size:12px;margin-bottom:16px}
+.modal-backdrop{position:fixed;inset:0;z-index:30;background:rgba(12,59,28,0.38);display:grid;place-items:center;padding:20px}
+.modal-card{width:100%;max-width:440px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 20px 50px rgba(12,59,28,0.22)}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.modal-head h2{margin:0;font-size:18px;color:var(--green-dark)}
+.modal-head p{margin:4px 0 0;font-size:12px;color:var(--muted)}
+.modal-close{border:1px solid var(--line);background:var(--panel2);color:var(--green-dark);border-radius:8px;padding:5px 9px;font-weight:700}
+.modal-error{background:#ffe4e6;border:1px solid #fecdd3;color:var(--red);border-radius:10px;padding:9px 12px;font-size:12px;font-weight:600;margin-bottom:12px}
+.toast{position:fixed;right:22px;bottom:22px;z-index:40;background:var(--green-dark);border:1px solid var(--green-light);color:#ffffff;padding:13px 18px;border-radius:12px;box-shadow:0 12px 30px rgba(12,59,28,0.2);opacity:0;transform:translateY(12px);pointer-events:none;transition:.25s;font-weight:600}
+.toast.show{opacity:1;transform:translateY(0)}
+.hidden{display:none!important}
+.footer{color:var(--muted);text-align:center;font-size:11px;margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
+
+@media(max-width:950px){.app{grid-template-columns:220px 1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){
+  .app{display:block}
+  .sidebar{padding:13px 14px;gap:12px;border-right:0;border-bottom:1px solid var(--line)}
+  .brand{padding:8px}
+  .brand svg{max-width:170px}
+  .nav-label,.side-note{display:none}
+  .nav{display:flex;overflow:auto;padding-bottom:2px}
+  .nav button{white-space:nowrap;padding:9px 11px;font-size:12px}
+  .main{padding:20px 14px 35px}
+  .topbar{margin-bottom:24px}
+  .top-right .status,.top-right .user-badge{display:none}
+  .form-grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .module-grid{grid-template-columns:1fr}
+  .table-tools{align-items:stretch;flex-direction:column}
+  .search{max-width:none;width:100%}
+  .panel{padding:16px}
+  .stats{gap:9px}
+  .stat{padding:13px}
+  .stat strong{font-size:23px}
+}
+</style>
+</head>
+<body>
+
+<!-- PANTALLA DE INICIO DE SESIÓN -->
+<div class="login-wrap" id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo CELFRANK">
+        <defs>
+          <linearGradient id="darkGreenLogin" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0b3b1c"/>
+            <stop offset="100%" stop-color="#196b2b"/>
+          </linearGradient>
+          <linearGradient id="brightGreenLogin" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#2ea812"/>
+            <stop offset="100%" stop-color="#6ce01b"/>
+          </linearGradient>
+        </defs>
+        <path d="M 244 26 A 24 24 0 0 1 264 46" fill="none" stroke="#5ed117" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M 246 14 A 38 38 0 0 1 278 46" fill="none" stroke="#5ed117" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M 248 3 A 51 51 0 0 1 291 46" fill="none" stroke="#5ed117" stroke-width="5.5" stroke-linecap="round"/>
+        <g transform="rotate(11 185 82)">
+          <rect x="135" y="18" width="96" height="132" rx="18" fill="none" stroke="url(#darkGreenLogin)" stroke-width="7"/>
+          <path d="M 164 18 L 168 27 L 198 27 L 202 18 Z" fill="#0b3b1c"/>
+          <rect x="176" y="21" width="14" height="2.5" rx="1.2" fill="#ffffff"/>
+        </g>
+        <path d="M 188 55 A 42 42 0 1 0 185 112 L 171 99 A 23 23 0 1 1 173 68 Z" fill="url(#darkGreenLogin)"/>
+        <path d="M 183 56 L 245 56 L 238 74 L 203 74 L 200 84 L 230 84 L 224 101 L 195 101 L 188 128 L 166 128 Z" fill="url(#brightGreenLogin)"/>
+        <path d="M 118 82 C 75 118, 125 142, 205 116 C 268 95, 290 65, 260 54 C 282 68, 252 92, 196 110 C 128 132, 95 112, 118 82 Z" fill="url(#brightGreenLogin)"/>
+        <text x="180" y="182" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="900" font-size="43" letter-spacing="1.5">
+          <tspan fill="#0b3b1c">CEL</tspan><tspan fill="#4cc618">FRANK</tspan>
+        </text>
+      </svg>
+    </div>
+    <h1>Iniciar sesión</h1>
+    <p>Ingresa tus credenciales para acceder a CELFRANK y consultar o registrar datos.</p>
+    <div class="login-error hidden" id="loginError"></div>
+    <form id="formLogin">
+      <div class="form-grid" style="grid-template-columns:1fr">
+        <div class="field">
+          <label for="loginUsuario">Usuario</label>
+          <input id="loginUsuario" type="text" autocomplete="username" placeholder="Ej. admin" required>
+        </div>
+        <div class="field">
+          <label for="loginPassword">Contraseña</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="loginSubmit" type="submit" style="width:100%">Ingresar al sistema</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- SISTEMA PRINCIPAL -->
+<div class="app hidden" id="appShell">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo CELFRANK">
+        <defs>
+          <linearGradient id="darkGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0b3b1c"/>
+            <stop offset="100%" stop-color="#196b2b"/>
+          </linearGradient>
+          <linearGradient id="brightGreen" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#2ea812"/>
+            <stop offset="100%" stop-color="#6ce01b"/>
+          </linearGradient>
+        </defs>
+        <path d="M 244 26 A 24 24 0 0 1 264 46" fill="none" stroke="#5ed117" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M 246 14 A 38 38 0 0 1 278 46" fill="none" stroke="#5ed117" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M 248 3 A 51 51 0 0 1 291 46" fill="none" stroke="#5ed117" stroke-width="5.5" stroke-linecap="round"/>
+        <g transform="rotate(11 185 82)">
+          <rect x="135" y="18" width="96" height="132" rx="18" fill="none" stroke="url(#darkGreen)" stroke-width="7"/>
+          <path d="M 164 18 L 168 27 L 198 27 L 202 18 Z" fill="#0b3b1c"/>
+          <rect x="176" y="21" width="14" height="2.5" rx="1.2" fill="#ffffff"/>
+        </g>
+        <path d="M 188 55 A 42 42 0 1 0 185 112 L 171 99 A 23 23 0 1 1 173 68 Z" fill="url(#darkGreen)"/>
+        <path d="M 183 56 L 245 56 L 238 74 L 203 74 L 200 84 L 230 84 L 224 101 L 195 101 L 188 128 L 166 128 Z" fill="url(#brightGreen)"/>
+        <path d="M 118 82 C 75 118, 125 142, 205 116 C 268 95, 290 65, 260 54 C 282 68, 252 92, 196 110 C 128 132, 95 112, 118 82 Z" fill="url(#brightGreen)"/>
+        <text x="180" y="182" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="900" font-size="43" letter-spacing="1.5">
+          <tspan fill="#0b3b1c">CEL</tspan><tspan fill="#4cc618">FRANK</tspan>
+        </text>
+        <line x1="26" y1="201" x2="62" y2="201" stroke="#4cc618" stroke-width="3" stroke-linecap="round"/>
+        <text x="180" y="205" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="800" font-size="11.5" letter-spacing="2.2" fill="#0b3b1c">
+          CONECTA • COMPRA • DISFRUTA
+        </text>
+        <line x1="298" y1="201" x2="334" y2="201" stroke="#4cc618" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div>
+      <div class="nav-label">MENÚ PRINCIPAL</div>
+      <nav class="nav" id="navigation">
+        <button class="active" data-page="dashboard"><span class="ico">⌂</span> Panel principal</button>
+        <button data-page="clientes"><span class="ico">♙</span> Clientes</button>
+        <button data-page="productos"><span class="ico">▣</span> Productos</button>
+        <button data-page="proveedores"><span class="ico">⇄</span> Proveedores</button>
+        <button data-page="ventas"><span class="ico">▤</span> Ventas</button>
+        <button data-page="historial"><span class="ico">◷</span> Historial inventario</button>
+        <button class="hidden" id="navUsuarios" data-page="usuarios"><span class="ico">⚙</span> Usuarios</button>
+      </nav>
+    </div>
+    <div class="side-note"><b>Conectado a MySQL</b>Los registros se guardan en la base de datos <code>celfrank_F_db</code> mediante el servidor local.</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">CENTRO DE OPERACIONES</div>
+        <h1 id="pageTitle">Panel principal</h1>
+      </div>
+      <div class="top-right">
+        <span class="user-badge" id="userBadge">Usuario</span>
+        <span class="status" id="dbStatus"><span>●</span> Conectando a MySQL...</span>
+        <button class="btn primary hidden" type="button" id="openCreateUserBtn" onclick="openCreateUserModal()">＋ Crear usuario</button>
+        <button class="btn secondary" type="button" id="openChangePassBtn" onclick="openChangePasswordModal()">Cambiar contraseña</button>
+        <button class="btn ghost" type="button" id="logoutBtn" onclick="logout()">Cerrar sesión</button>
+        <div class="avatar" id="userAvatar">CF</div>
+      </div>
+    </header>
+
+    <section class="page active" id="dashboard">
+      <p class="welcome">Bienvenido a CELFRANK. Administra las operaciones de tu negocio desde un solo lugar.</p>
+      <div class="stats">
+        <div class="stat"><div class="stat-top"><span>Clientes registrados</span><span class="stat-icon">♙</span></div><strong id="statClientes">0</strong><small>En MySQL (celfrank_F_db)</small></div>
+        <div class="stat"><div class="stat-top"><span>Productos</span><span class="stat-icon">▣</span></div><strong id="statProductos">0</strong><small>Referencias registradas</small></div>
+        <div class="stat"><div class="stat-top"><span>Ventas registradas</span><span class="stat-icon">▤</span></div><strong id="statVentas">0</strong><small>Operaciones realizadas</small></div>
+        <div class="stat"><div class="stat-top"><span>Valor vendido</span><span class="stat-icon">＄</span></div><strong id="statIngresos">$0</strong><small>Total acumulado</small></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Accesos rápidos</h2>
+            <div class="panel-sub">Selecciona un módulo para comenzar a trabajar.</div>
+          </div>
+          <span class="pill">CELFRANK v1.0 · MySQL</span>
+        </div>
+        <div class="module-grid">
+          <div class="module-card" data-open="clientes"><div class="big">♙</div><h3>Gestión de clientes</h3><p>Registra y administra la información de tus clientes.</p></div>
+          <div class="module-card" data-open="productos"><div class="big">▣</div><h3>Gestión de productos</h3><p>Controla referencias, precios y existencias.</p></div>
+          <div class="module-card" data-open="ventas"><div class="big">▤</div><h3>Registro de ventas</h3><p>Registra operaciones y actualiza el inventario.</p></div>
+          <div class="module-card" data-open="historial"><div class="big">◷</div><h3>Historial de inventario</h3><p>Consulta las entradas y salidas de mercancía.</p></div>
+        </div>
+      </div>
+      <div class="notice">Conectado a MySQL Workbench mediante el servidor Node.js en <code>http://localhost:3000</code>.</div>
+    </section>
+
+    <section class="page" id="clientes">
+      <div class="panel"><div class="panel-head"><div><h2 id="clientesFormTitle">Registrar cliente</h2><div class="panel-sub">Completa los datos para agregar un cliente al sistema.</div></div><span class="pill">MÓDULO 01</span></div>
+        <form id="formClientes" novalidate><input type="hidden" id="clientesEditId">
+          <div class="form-grid">
+            <div class="field"><label for="clCodigo">Código (máximo 5 dígitos) *</label><input id="clCodigo" inputmode="numeric" maxlength="5" placeholder="Ej. 10025" required><small data-error="clCodigo">Solo números, máximo 5 dígitos.</small></div>
+            <div class="field"><label for="clIdentificacion">Identificación *</label><input id="clIdentificacion" inputmode="numeric" placeholder="Número de documento" required><small data-error="clIdentificacion">Ingresa la identificación.</small></div>
+            <div class="field"><label for="clNombre">Nombre *</label><input id="clNombre" placeholder="Nombre del cliente" required><small data-error="clNombre">Letras, espacios y tildes.</small></div>
+            <div class="field"><label for="clApellidos">Apellidos *</label><input id="clApellidos" placeholder="Apellidos del cliente" required><small data-error="clApellidos">Letras, espacios y tildes.</small></div>
+            <div class="field"><label for="clTelefono">Teléfono *</label><input id="clTelefono" inputmode="tel" placeholder="Número de contacto" required><small data-error="clTelefono">Ingresa un teléfono válido.</small></div>
+            <div class="field"><label for="clCorreo">Correo electrónico</label><input id="clCorreo" type="email" placeholder="cliente@correo.com"><small data-error="clCorreo">Ingresa un correo válido o deja el campo vacío.</small></div>
+            <div class="field full"><label for="clDireccion">Dirección</label><input id="clDireccion" placeholder="Dirección del cliente"></div>
+          </div>
+          <div class="actions"><button class="btn primary" id="clientesSave" type="submit" disabled>＋ Guardar cliente</button><button class="btn secondary" type="button" onclick="clearForm('clientes')">Limpiar</button><button class="btn ghost hidden" id="clientesCancel" type="button" onclick="cancelEdit('clientes')">Cancelar edición</button></div>
+        </form>
+      </div>
+      <div class="panel"><div class="panel-head"><div><h2>Directorio de clientes</h2><div class="panel-sub">Registros almacenados en MySQL.</div></div><span class="pill" id="clientesCount">0 REGISTROS</span></div><div class="table-tools"><input class="search" id="clientesSearch" placeholder="Buscar cliente..."><div class="actions" style="margin:0"><button class="btn ghost" onclick="exportData('clientes','json')">JSON</button><button class="btn ghost" onclick="exportData('clientes','csv')">CSV</button></div></div><div class="table-wrap"><table><thead><tr><th>Código</th><th>Identificación</th><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Acciones</th></tr></thead><tbody id="clientesRows"></tbody></table></div></div>
+    </section>
+
+    <section class="page" id="productos">
+      <div class="panel"><div class="panel-head"><div><h2 id="productosFormTitle">Registrar producto</h2><div class="panel-sub">Administra el catálogo y las existencias de CELFRANK.</div></div><span class="pill">MÓDULO 02</span></div>
+        <form id="formProductos" novalidate><input type="hidden" id="productosEditId"><div class="form-grid">
+          <div class="field"><label for="prCodigo">Código *</label><input id="prCodigo" placeholder="Ej. CEL001" required><small data-error="prCodigo">Campo obligatorio y código único.</small></div>
+          <div class="field"><label for="prNombre">Nombre / referencia *</label><input id="prNombre" placeholder="Samsung Galaxy A55" required><small data-error="prNombre">Ingresa el nombre del producto.</small></div>
+          <div class="field"><label for="prCategoria">Categoría *</label><select id="prCategoria" required><option value="">Seleccionar categoría</option><option>Celular</option><option>Tablet</option><option>Accesorio</option><option>Audio</option><option>Otro</option></select><small data-error="prCategoria">Selecciona una categoría.</small></div>
+          <div class="field"><label for="prProveedor">Proveedor</label><select id="prProveedor"><option value="">Sin proveedor asignado</option></select></div>
+          <div class="field full"><label for="prDescripcion">Descripción</label><textarea id="prDescripcion" rows="2" placeholder="Características principales del producto"></textarea></div>
+          <div class="field"><label for="prCompra">Precio de compra (COP) *</label><input id="prCompra" type="number" min="0" step="1" placeholder="0" required><small data-error="prCompra">Ingresa un valor válido.</small></div>
+          <div class="field"><label for="prVenta">Precio de venta (COP) *</label><input id="prVenta" type="number" min="1" step="1" placeholder="0" required><small data-error="prVenta">Debe ser mayor que cero.</small></div>
+          <div class="field"><label for="prStock">Existencias *</label><input id="prStock" type="number" min="0" step="1" placeholder="0" required><small data-error="prStock">Ingresa una cantidad entera no negativa.</small></div>
+        </div><div class="actions"><button class="btn primary" id="productosSave" type="submit" disabled>＋ Guardar producto</button><button class="btn secondary" type="button" onclick="clearForm('productos')">Limpiar</button><button class="btn ghost hidden" id="productosCancel" type="button" onclick="cancelEdit('productos')">Cancelar edición</button></div></form>
+      </div>
+      <div class="panel"><div class="panel-head"><div><h2>Inventario de productos</h2><div class="panel-sub">Consulta referencias, precios y unidades disponibles.</div></div><span class="pill" id="productosCount">0 REGISTROS</span></div><div class="table-tools"><input class="search" id="productosSearch" placeholder="Buscar producto..."><div class="actions" style="margin:0"><button class="btn ghost" onclick="exportData('productos','json')">JSON</button><button class="btn ghost" onclick="exportData('productos','csv')">CSV</button></div></div><div class="table-wrap"><table><thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Precio venta</th><th>Stock</th><th>Acciones</th></tr></thead><tbody id="productosRows"></tbody></table></div></div>
+    </section>
+
+    <section class="page" id="proveedores">
+      <div class="panel"><div class="panel-head"><div><h2 id="proveedoresFormTitle">Registrar proveedor</h2><div class="panel-sub">Administra los datos de tus aliados comerciales.</div></div><span class="pill">MÓDULO 03</span></div>
+        <form id="formProveedores" novalidate><input type="hidden" id="proveedoresEditId"><div class="form-grid">
+          <div class="field"><label for="pvCodigo">Código *</label><input id="pvCodigo" placeholder="Ej. PRO001" required><small data-error="pvCodigo">Campo obligatorio y código único.</small></div>
+          <div class="field"><label for="pvNombre">Nombre / razón social *</label><input id="pvNombre" placeholder="Nombre del proveedor" required><small data-error="pvNombre">Ingresa el nombre.</small></div>
+          <div class="field"><label for="pvNit">NIT / identificación *</label><input id="pvNit" placeholder="Identificación tributaria" required><small data-error="pvNit">Ingresa la identificación.</small></div>
+          <div class="field"><label for="pvTelefono">Teléfono *</label><input id="pvTelefono" inputmode="tel" placeholder="Teléfono de contacto" required><small data-error="pvTelefono">Ingresa un teléfono válido.</small></div>
+          <div class="field"><label for="pvCorreo">Correo electrónico</label><input id="pvCorreo" type="email" placeholder="proveedor@correo.com"><small data-error="pvCorreo">Correo inválido o campo vacío.</small></div>
+          <div class="field"><label for="pvDireccion">Dirección</label><input id="pvDireccion" placeholder="Dirección comercial"></div>
+        </div><div class="actions"><button class="btn primary" id="proveedoresSave" type="submit" disabled>＋ Guardar proveedor</button><button class="btn secondary" type="button" onclick="clearForm('proveedores')">Limpiar</button><button class="btn ghost hidden" id="proveedoresCancel" type="button" onclick="cancelEdit('proveedores')">Cancelar edición</button></div></form>
+      </div>
+      <div class="panel"><div class="panel-head"><div><h2>Directorio de proveedores</h2><div class="panel-sub">Proveedores registrados en MySQL.</div></div><span class="pill" id="proveedoresCount">0 REGISTROS</span></div><div class="table-tools"><input class="search" id="proveedoresSearch" placeholder="Buscar proveedor..."><div class="actions" style="margin:0"><button class="btn ghost" onclick="exportData('proveedores','json')">JSON</button><button class="btn ghost" onclick="exportData('proveedores','csv')">CSV</button></div></div><div class="table-wrap"><table><thead><tr><th>Código</th><th>Proveedor</th><th>NIT</th><th>Teléfono</th><th>Correo</th><th>Acciones</th></tr></thead><tbody id="proveedoresRows"></tbody></table></div></div>
+    </section>
+
+    <section class="page" id="ventas">
+      <div class="panel"><div class="panel-head"><div><h2>Registrar venta</h2><div class="panel-sub">Selecciona un cliente y un producto para registrar la operación.</div></div><span class="pill">MÓDULO 04</span></div>
+        <form id="formVentas" novalidate><div class="form-grid">
+          <div class="field"><label for="veCodigo">Código de venta *</label><input id="veCodigo" placeholder="Ej. VTA001" required><small data-error="veCodigo">Código obligatorio y único.</small></div>
+          <div class="field"><label for="veFecha">Fecha *</label><input id="veFecha" type="date" required><small data-error="veFecha">Selecciona la fecha.</small></div>
+          <div class="field"><label for="veCliente">Cliente *</label><select id="veCliente" required><option value="">Seleccionar cliente</option></select><small data-error="veCliente">Selecciona un cliente registrado.</small></div>
+          <div class="field"><label for="veProducto">Producto *</label><select id="veProducto" required><option value="">Seleccionar producto</option></select><small data-error="veProducto">Selecciona un producto disponible.</small></div>
+          <div class="field"><label for="veCantidad">Cantidad *</label><input id="veCantidad" type="number" min="1" step="1" value="1" required><small data-error="veCantidad">Cantidad entera mayor que cero y dentro del stock.</small></div>
+          <div class="field"><label for="vePrecio">Precio unitario (COP)</label><input id="vePrecio" readonly placeholder="Se obtiene del producto"></div>
+          <div class="field"><label for="veTotal">Total de la venta (COP)</label><input id="veTotal" readonly placeholder="$0"></div>
+        </div><div class="actions"><button class="btn primary" id="ventasSave" type="submit" disabled>✓ Confirmar venta</button><button class="btn secondary" type="button" onclick="clearForm('ventas')">Limpiar</button></div></form>
+      </div>
+      <div class="panel"><div class="panel-head"><div><h2>Ventas registradas</h2><div class="panel-sub">Operaciones comerciales realizadas.</div></div><span class="pill" id="ventasCount">0 REGISTROS</span></div><div class="table-tools"><input class="search" id="ventasSearch" placeholder="Buscar venta..."><div class="actions" style="margin:0"><button class="btn ghost" onclick="exportData('ventas','json')">JSON</button><button class="btn ghost" onclick="exportData('ventas','csv')">CSV</button></div></div><div class="table-wrap"><table><thead><tr><th>Código</th><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Cantidad</th><th>Total</th><th>Acciones</th></tr></thead><tbody id="ventasRows"></tbody></table></div></div>
+    </section>
+
+    <section class="page" id="historial">
+      <div class="panel"><div class="panel-head"><div><h2>Historial de inventario</h2><div class="panel-sub">Trazabilidad de las entradas y salidas registradas en el sistema.</div></div><span class="pill">MÓDULO 05</span></div>
+        <div class="table-tools"><input class="search" id="historialSearch" placeholder="Buscar movimiento..."><div class="actions" style="margin:0"><button class="btn ghost" onclick="exportData('historial','json')">JSON</button><button class="btn ghost" onclick="exportData('historial','csv')">CSV</button></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Movimiento</th><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Detalle</th></tr></thead><tbody id="historialRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="page" id="usuarios">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Usuarios del sistema</h2>
+            <div class="panel-sub">Cuentas registradas en MySQL (solo visible para el rol administrador).</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="btn primary" type="button" onclick="openCreateUserModal()">＋ Crear usuario</button>
+            <span class="pill" id="usuariosCount">0 REGISTROS</span>
+          </div>
+        </div>
+        <div class="table-tools">
+          <input class="search" id="usuariosSearch" placeholder="Buscar usuario...">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Acciones</th></tr></thead>
+            <tbody id="usuariosRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <div class="footer">CELFRANK · Sistema de Gestión Comercial · Integrado con MySQL</div>
+  </main>
+</div>
+
+<!-- MODAL CREAR USUARIO (SOLO ROL ADMINISTRADOR) -->
+<div class="modal-backdrop hidden" id="createUserModal" role="dialog" aria-modal="true" aria-labelledby="createUserTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <h2 id="createUserTitle">Crear nuevo usuario</h2>
+        <p>Registra una cuenta de acceso para el sistema CELFRANK.</p>
+      </div>
+      <button class="modal-close" type="button" onclick="closeCreateUserModal()">✕</button>
+    </div>
+    <div class="modal-error hidden" id="createUserError"></div>
+    <form id="formCreateUser">
+      <div class="form-grid" style="grid-template-columns:1fr">
+        <div class="field">
+          <label for="newUserUsuario">Usuario (login) *</label>
+          <input id="newUserUsuario" type="text" autocomplete="off" placeholder="Ej. cajero1" required>
+        </div>
+        <div class="field">
+          <label for="newUserNombre">Nombre completo *</label>
+          <input id="newUserNombre" type="text" placeholder="Ej. Carlos Pérez" required>
+        </div>
+        <div class="field">
+          <label for="newUserPassword">Contraseña inicial *</label>
+          <input id="newUserPassword" type="password" autocomplete="new-password" placeholder="Mínimo 4 caracteres" required>
+        </div>
+        <div class="field">
+          <label for="newUserRol">Rol *</label>
+          <select id="newUserRol" required>
+            <option value="usuario">Usuario</option>
+            <option value="administrador">Administrador</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="createUserSubmit" type="submit">＋ Guardar usuario</button>
+        <button class="btn ghost" type="button" onclick="closeCreateUserModal()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL CAMBIAR CONTRASEÑA -->
+<div class="modal-backdrop hidden" id="changePassModal" role="dialog" aria-modal="true" aria-labelledby="changePassTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <h2 id="changePassTitle">Cambiar contraseña</h2>
+        <p>Actualiza tu clave desde la app sin tocar la base de datos.</p>
+      </div>
+      <button class="modal-close" type="button" onclick="closeChangePasswordModal()">✕</button>
+    </div>
+    <div class="modal-error hidden" id="changePassError"></div>
+    <form id="formChangePass">
+      <div class="form-grid" style="grid-template-columns:1fr">
+        <div class="field">
+          <label for="passActual">Contraseña actual *</label>
+          <input id="passActual" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña actual" required>
+        </div>
+        <div class="field">
+          <label for="passNueva">Nueva contraseña *</label>
+          <input id="passNueva" type="password" autocomplete="new-password" placeholder="Mínimo 4 caracteres" required>
+        </div>
+        <div class="field">
+          <label for="passConfirmar">Confirmar nueva contraseña *</label>
+          <input id="passConfirmar" type="password" autocomplete="new-password" placeholder="Repite la nueva contraseña" required>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="changePassSubmit" type="submit">Guardar nueva contraseña</button>
+        <button class="btn ghost" type="button" onclick="closeChangePasswordModal()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const db = { clientes: [], productos: [], proveedores: [], ventas: [], historial: [], usuarios: [] };
+const titles = { dashboard:"Panel principal", clientes:"Gestión de clientes", productos:"Gestión de productos", proveedores:"Gestión de proveedores", ventas:"Gestión de ventas", historial:"Historial de inventario", usuarios:"Gestión de usuarios" };
+const money = value => new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(Number(value)||0);
+const today = () => new Date().toISOString().slice(0,10);
+const PASS_STORAGE_KEY = "celfrank_custom_passwords";
+let toastTimer;
+
+function getToken(){
+  return sessionStorage.getItem("celfrank_token");
+}
+function getSavedUser(){
+  try { return JSON.parse(sessionStorage.getItem("celfrank_user") || "null"); }
+  catch { return null; }
+}
+function isAdminUser(user){
+  const u = user || getSavedUser();
+  const r = String(u?.rol || "").trim().toLowerCase();
+  return r === "admin" || r === "administrador";
+}
+function applyRoleUI(user){
+  const admin = isAdminUser(user);
+  document.getElementById("openCreateUserBtn").classList.toggle("hidden", !admin);
+  document.getElementById("navUsuarios").classList.toggle("hidden", !admin);
+  if(!admin){
+    const usuariosPage = document.getElementById("usuarios");
+    if(usuariosPage && usuariosPage.classList.contains("active")){
+      openPage("dashboard");
+    }
+    closeCreateUserModal();
+  }
+}
+
+function getCustomPasswords(){
+  try { return JSON.parse(localStorage.getItem(PASS_STORAGE_KEY) || "{}"); }
+  catch { return {}; }
+}
+function setCustomPasswordForUser(usuario, newPassword){
+  const map = getCustomPasswords();
+  map[String(usuario || "").trim().toLowerCase()] = newPassword;
+  localStorage.setItem(PASS_STORAGE_KEY, JSON.stringify(map));
+}
+function getCustomPasswordForUser(usuario){
+  const map = getCustomPasswords();
+  return map[String(usuario || "").trim().toLowerCase()] || null;
+}
+
+function showLogin(errorMsg = ""){
+  document.getElementById("appShell").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+  const errBox = document.getElementById("loginError");
+  if(errorMsg){
+    errBox.textContent = errorMsg;
+    errBox.classList.remove("hidden");
+  } else {
+    errBox.textContent = "";
+    errBox.classList.add("hidden");
+  }
+}
+function showApp(user){
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("appShell").classList.remove("hidden");
+  const name = user?.nombre || user?.usuario || "Usuario";
+  document.getElementById("userBadge").textContent = name;
+  document.getElementById("userAvatar").textContent = name.slice(0, 2).toUpperCase();
+  applyRoleUI(user);
+}
+async function logout(){
+  const token = getToken();
+  if(token && !token.startsWith("local-pass-")){
+    try {
+      await fetch("/api/logout", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${token}` }
+      });
+    } catch {}
+  }
+  closeChangePasswordModal();
+  closeCreateUserModal();
+  sessionStorage.removeItem("celfrank_token");
+  sessionStorage.removeItem("celfrank_user");
+  db.clientes = []; db.productos = []; db.proveedores = []; db.ventas = []; db.historial = []; db.usuarios = [];
+  applyRoleUI(null);
+  document.getElementById("formLogin").reset();
+  showLogin();
+  notify("Sesión cerrada.");
+}
+
+async function authFetch(url, options = {}){
+  const token = getToken();
+  const headers = {
+    ...(options.headers || {}),
+    ...(token ? { "Authorization": `Bearer ${token}` } : {})
+  };
+  const res = await fetch(url, { ...options, headers });
+  if(res.status === 401){
+    // Si el usuario está en sesión local por cambio de contraseña en el navegador,
+    // reautenticamos silenciosamente contra /api/login con la contraseña guardada si existe,
+    // o mostramos el login con mensaje claro.
+    const savedUser = getSavedUser();
+    const customPass = savedUser?.usuario ? getCustomPasswordForUser(savedUser.usuario) : null;
+    if(savedUser?.usuario && customPass){
+      try {
+        const reLogin = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ usuario: savedUser.usuario, password: customPass })
+        });
+        const reData = await reLogin.json();
+        if(reLogin.ok && reData.ok && reData.token){
+          sessionStorage.setItem("celfrank_token", reData.token);
+          if(reData.usuario) sessionStorage.setItem("celfrank_user", JSON.stringify(reData.usuario));
+          const retryHeaders = {
+            ...(options.headers || {}),
+            "Authorization": `Bearer ${reData.token}`
+          };
+          return await fetch(url, { ...options, headers: retryHeaders });
+        }
+      } catch {}
+    }
+    sessionStorage.removeItem("celfrank_token");
+    sessionStorage.removeItem("celfrank_user");
+    showLogin("Tu sesión expiró o no has iniciado sesión. Vuelve a ingresar.");
+    throw new Error("No autorizado");
+  }
+  return res;
+}
+
+document.getElementById("formLogin").addEventListener("submit", async event => {
+  event.preventDefault();
+  const usuario = document.getElementById("loginUsuario").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const submitBtn = document.getElementById("loginSubmit");
+  const errBox = document.getElementById("loginError");
+
+  errBox.classList.add("hidden");
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Validando...";
+
+  try {
+    const customPass = getCustomPasswordForUser(usuario);
+    if(customPass !== null){
+      if(password !== customPass){
+        throw new Error("Contraseña incorrecta.");
+      }
+      const saved = getSavedUser();
+      const userObj = (saved && String(saved.usuario).toLowerCase() === usuario.toLowerCase())
+        ? saved
+        : { usuario, nombre: usuario, rol: usuario.toLowerCase() === "admin" ? "administrador" : "usuario" };
+      sessionStorage.setItem("celfrank_token", "local-pass-" + btoa(unescape(encodeURIComponent(usuario))));
+      sessionStorage.setItem("celfrank_user", JSON.stringify(userObj));
+      showApp(userObj);
+      await loadFromDB();
+      notify(`Bienvenido, ${userObj.nombre || usuario}.`);
+      return;
+    }
+
+    const res = await fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ usuario, password })
+    });
+    const data = await res.json();
+    if(!res.ok || !data.ok){
+      throw new Error(data.error || "Credenciales inválidas");
+    }
+    sessionStorage.setItem("celfrank_token", data.token);
+    sessionStorage.setItem("celfrank_user", JSON.stringify(data.usuario || { usuario }));
+    showApp(data.usuario);
+    await loadFromDB();
+    notify(`Bienvenido, ${data.usuario?.nombre || usuario}.`);
+  } catch (err) {
+    errBox.textContent = err.message;
+    errBox.classList.remove("hidden");
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Ingresar al sistema";
+  }
+});
+
+/* Crear usuario (solo rol administrador) */
+function openCreateUserModal(){
+  if(!isAdminUser()){
+    notify("Solo el rol administrador puede crear usuarios.");
+    return;
+  }
+  document.getElementById("formCreateUser").reset();
+  const errBox = document.getElementById("createUserError");
+  errBox.textContent = "";
+  errBox.classList.add("hidden");
+  document.getElementById("createUserModal").classList.remove("hidden");
+  document.getElementById("newUserUsuario").focus();
+}
+function closeCreateUserModal(){
+  document.getElementById("createUserModal").classList.add("hidden");
+}
+document.getElementById("createUserModal").addEventListener("click", event => {
+  if(event.target.id === "createUserModal") closeCreateUserModal();
+});
+
+document.getElementById("formCreateUser").addEventListener("submit", async event => {
+  event.preventDefault();
+  if(!isAdminUser()){
+    notify("Solo el rol administrador puede crear usuarios.");
+    return;
+  }
+  const errBox = document.getElementById("createUserError");
+  const submitBtn = document.getElementById("createUserSubmit");
+  const usuario = document.getElementById("newUserUsuario").value.trim();
+  const nombre = document.getElementById("newUserNombre").value.trim();
+  const password = document.getElementById("newUserPassword").value;
+  const rol = document.getElementById("newUserRol").value;
+
+  errBox.classList.add("hidden");
+  if(usuario.length < 3){
+    errBox.textContent = "El usuario debe tener al menos 3 caracteres.";
+    errBox.classList.remove("hidden");
+    return;
+  }
+  if(nombre.length < 2){
+    errBox.textContent = "Ingresa el nombre del usuario.";
+    errBox.classList.remove("hidden");
+    return;
+  }
+  if(password.length < 4){
+    errBox.textContent = "La contraseña debe tener al menos 4 caracteres.";
+    errBox.classList.remove("hidden");
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Guardando...";
+
+  try {
+    const res = await authFetch("/api/usuarios", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ usuario, nombre, password, rol })
+    });
+    const data = await res.json();
+    if(!res.ok || !data.ok){
+      throw new Error(data.error || "No se pudo crear el usuario");
+    }
+    closeCreateUserModal();
+    await loadUsersFromDB();
+    renderAll();
+    notify(`Usuario "${usuario}" creado correctamente.`);
+  } catch (err) {
+    if(err.message !== "No autorizado"){
+      errBox.textContent = err.message;
+      errBox.classList.remove("hidden");
+    }
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "＋ Guardar usuario";
+  }
+});
+
+async function loadUsersFromDB(){
+  if(!isAdminUser()){
+    db.usuarios = [];
+    return;
+  }
+  try {
+    const res = await authFetch("/api/usuarios");
+    if(!res.ok) throw new Error("Error al consultar usuarios");
+    const data = await res.json();
+    db.usuarios = data.usuarios || [];
+  } catch (err) {
+    if(err.message !== "No autorizado"){
+      db.usuarios = [];
+    }
+  }
+}
+
+async function deleteUserRecord(id){
+  if(!isAdminUser()) return;
+  const row = db.usuarios.find(u => String(u.id) === String(id));
+  if(!row) return;
+  if(!confirm(`¿Eliminar al usuario "${row.usuario}"?`)) return;
+  try {
+    const res = await authFetch(`/api/usuarios/${id}`, { method: "DELETE" });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error || "No se pudo eliminar el usuario");
+    await loadUsersFromDB();
+    renderAll();
+    notify("Usuario eliminado.");
+  } catch (err) {
+    if(err.message !== "No autorizado") notify("Error: " + err.message);
+  }
+}
+
+function openChangePasswordModal(){
+  document.getElementById("formChangePass").reset();
+  const errBox = document.getElementById("changePassError");
+  errBox.textContent = "";
+  errBox.classList.add("hidden");
+  document.getElementById("changePassModal").classList.remove("hidden");
+  document.getElementById("passActual").focus();
+}
+function closeChangePasswordModal(){
+  document.getElementById("changePassModal").classList.add("hidden");
+}
+document.getElementById("changePassModal").addEventListener("click", event => {
+  if(event.target.id === "changePassModal") closeChangePasswordModal();
+});
+
+document.getElementById("formChangePass").addEventListener("submit", async event => {
+  event.preventDefault();
+  const errBox = document.getElementById("changePassError");
+  const submitBtn = document.getElementById("changePassSubmit");
+  const actual = document.getElementById("passActual").value;
+  const nueva = document.getElementById("passNueva").value;
+  const confirmar = document.getElementById("passConfirmar").value;
+  const user = getSavedUser();
+  const usuario = user?.usuario || document.getElementById("loginUsuario").value.trim() || "admin";
+
+  errBox.classList.add("hidden");
+
+  if(!actual){
+    errBox.textContent = "Ingresa tu contraseña actual.";
+    errBox.classList.remove("hidden");
+    return;
+  }
+  if(nueva.length < 4){
+    errBox.textContent = "La nueva contraseña debe tener al menos 4 caracteres.";
+    errBox.classList.remove("hidden");
+    return;
+  }
+  if(nueva !== confirmar){
+    errBox.textContent = "La nueva contraseña y su confirmación no coinciden.";
+    errBox.classList.remove("hidden");
+    return;
+  }
+  if(actual === nueva){
+    errBox.textContent = "La nueva contraseña debe ser diferente a la actual.";
+    errBox.classList.remove("hidden");
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Verificando...";
+
+  try {
+    const customPass = getCustomPasswordForUser(usuario);
+    if(customPass !== null){
+      if(actual !== customPass){
+        throw new Error("La contraseña actual no es correcta.");
+      }
+    } else {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ usuario, password: actual })
+      });
+      const data = await res.json();
+      if(!res.ok || !data.ok){
+        throw new Error("La contraseña actual no es correcta.");
+      }
+    }
+
+    setCustomPasswordForUser(usuario, nueva);
+    // Si el backend reinició su memoria de sesiones, intentamos obtener un token fresco en segundo plano
+    try {
+      const syncRes = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ usuario, password: nueva })
+      });
+      const syncData = await syncRes.json();
+      if(syncRes.ok && syncData.ok && syncData.token){
+        sessionStorage.setItem("celfrank_token", syncData.token);
+        if(syncData.usuario) sessionStorage.setItem("celfrank_user", JSON.stringify(syncData.usuario));
+      }
+    } catch {}
+    closeChangePasswordModal();
+    notify("Contraseña actualizada en el navegador (sin tocar la base de datos).");
+  } catch (err) {
+    errBox.textContent = err.message;
+    errBox.classList.remove("hidden");
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Guardar nueva contraseña";
+  }
+});
+
+function openPage(page){
+  if(page === "usuarios" && !isAdminUser()) page = "dashboard";
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===page));
+  document.querySelectorAll("#navigation button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  document.getElementById("pageTitle").textContent=titles[page]||"CELFRANK";
+  if(page==="productos") refreshProductOptions();
+  if(page==="ventas") refreshSalesOptions();
+  renderAll();
+}
+document.getElementById("navigation").addEventListener("click",e=>{
+  const button=e.target.closest("button[data-page]");
+  if(button) openPage(button.dataset.page);
+});
+document.querySelectorAll("[data-open]").forEach(card=>card.addEventListener("click",()=>openPage(card.dataset.open)));
+
+function notify(message){
+  const toast=document.getElementById("toast");
+  toast.textContent=message; toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>toast.classList.remove("show"),2800);
+}
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+
+async function loadFromDB(){
+  if(!getToken()){ showLogin(); return; }
+  const statusEl = document.getElementById("dbStatus");
+  try {
+    const res = await authFetch("/api/todo");
+    if (!res.ok) throw new Error("Error al consultar MySQL");
+    const data = await res.json();
+    db.clientes = data.clientes || [];
+    db.productos = data.productos || [];
+    db.proveedores = data.proveedores || [];
+    db.ventas = data.ventas || [];
+    db.historial = data.historial || [];
+    await loadUsersFromDB();
+    statusEl.innerHTML = '<span>●</span> MySQL conectado';
+    renderAll();
+  } catch (err) {
+    if(err.message !== "No autorizado"){
+      statusEl.innerHTML = '<span style="color:#e11d48">●</span> Error MySQL';
+      notify("Revisa tu conexión a MySQL o el servidor Node.js.");
+    }
+  }
+}
+
+const validators = {
+  clCodigo:v=>/^\d{1,5}$/.test(v),
+  clIdentificacion:v=>/^\d{5,15}$/.test(v),
+  clNombre:v=>/^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]{2,}$/.test(v.trim()),
+  clApellidos:v=>/^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]{2,}$/.test(v.trim()),
+  clTelefono:v=>/^[0-9+\s()-]{7,20}$/.test(v.trim()),
+  clCorreo:v=>v===""||/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v),
+  prCodigo:v=>v.trim().length>0,
+  prNombre:v=>v.trim().length>=2,
+  prCategoria:v=>v!=="",
+  prCompra:v=>v!==""&&Number(v)>=0,
+  prVenta:v=>v!==""&&Number(v)>0,
+  prStock:v=>v!==""&&Number.isInteger(Number(v))&&Number(v)>=0,
+  pvCodigo:v=>v.trim().length>0,
+  pvNombre:v=>v.trim().length>=2,
+  pvNit:v=>v.trim().length>=5,
+  pvTelefono:v=>/^[0-9+\s()-]{7,20}$/.test(v.trim()),
+  pvCorreo:v=>v===""||/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v),
+  veCodigo:v=>v.trim().length>0,
+  veFecha:v=>v!==""&&v<=today(),
+  veCliente:v=>v!=="",
+  veProducto:v=>v!=="",
+  veCantidad:v=>v!==""&&Number.isInteger(Number(v))&&Number(v)>0
+};
+const formFields = {
+  clientes:["clCodigo","clIdentificacion","clNombre","clApellidos","clTelefono","clCorreo"],
+  productos:["prCodigo","prNombre","prCategoria","prCompra","prVenta","prStock"],
+  proveedores:["pvCodigo","pvNombre","pvNit","pvTelefono","pvCorreo"],
+  ventas:["veCodigo","veFecha","veCliente","veProducto","veCantidad"]
+};
+function fieldValid(id){
+  const el=document.getElementById(id), rule=validators[id];
+  if(!el||!rule) return true;
+  let valid=rule(el.value);
+  const module=id.startsWith("cl")?"clientes":id.startsWith("pr")?"productos":id.startsWith("pv")?"proveedores":"ventas";
+  const codeField={clientes:"clCodigo",productos:"prCodigo",proveedores:"pvCodigo",ventas:"veCodigo"}[module];
+  if(id===codeField){
+    const editing=document.getElementById(module+"EditId")?.value;
+    valid=valid&&!db[module].some(row=>String(row.codigo).toLowerCase()===el.value.trim().toLowerCase()&&String(row.id)!==editing);
+  }
+  if(id==="prVenta"&&document.getElementById("prCompra").value!=="") valid=valid&&Number(el.value)>=Number(document.getElementById("prCompra").value);
+  if(id==="veCantidad"||id==="veProducto"){
+    const product=db.productos.find(p=>String(p.id)===document.getElementById("veProducto").value);
+    if(product) valid=valid&&Number(document.getElementById("veCantidad").value)<=Number(product.stock)&&Number(product.stock)>0;
+  }
+  el.classList.toggle("invalid",!valid&&el.value!=="");
+  el.classList.toggle("valid",valid&&el.value!=="");
+  const hint=document.querySelector(`[data-error="${id}"]`);
+  if(hint){
+    hint.classList.toggle("error",!valid);
+    hint.classList.toggle("valid",valid);
+    if(!valid&&el.value!=="") hint.textContent=id==="prVenta"?"El precio de venta debe ser igual o superior al de compra.":id==="veCantidad"?"La cantidad debe ser positiva y no superar las existencias.":"Revisa este dato; puede estar vacío, duplicado o tener un formato incorrecto.";
+  }
+  return valid;
+}
+function formValid(module){
+  const fields=formFields[module]||[];
+  let valid=fields.every(fieldValid);
+  if(module==="ventas"){
+    const product=db.productos.find(p=>String(p.id)===document.getElementById("veProducto").value);
+    valid=valid&&!!db.clientes.find(c=>String(c.id)===document.getElementById("veCliente").value)&&!!product&&Number(product.stock)>=Number(document.getElementById("veCantidad").value);
+  }
+  return valid;
+}
+Object.keys(formFields).forEach(module=>{
+  formFields[module].forEach(id=>{
+    const el=document.getElementById(id);
+    ["input","change"].forEach(event=>el.addEventListener(event,()=>{
+      fieldValid(id);
+      if(module==="productos"&&(id==="prCompra"||id==="prVenta")) fieldValid("prVenta");
+      if(module==="ventas"){
+        updateSaleTotal(); fieldValid("veCantidad"); fieldValid("veProducto");
+      }
+      document.getElementById(module+"Save").disabled=!formValid(module);
+    }));
+  });
+});
+
+function values(ids){return Object.fromEntries(ids.map(id=>[id,document.getElementById(id).value.trim()]));}
+function resetValidation(module){
+  (formFields[module]||[]).forEach(id=>{
+    const el=document.getElementById(id); el.classList.remove("invalid","valid");
+    const hint=document.querySelector(`[data-error="${id}"]`);
+    if(hint) hint.classList.remove("error","valid");
+  });
+  const button=document.getElementById(module+"Save");
+  if(button) button.disabled=true;
+}
+function clearForm(module){
+  const form=document.getElementById("form"+capitalize(module));
+  if(form) form.reset();
+  const edit=document.getElementById(module+"EditId"); if(edit) edit.value="";
+  resetValidation(module);
+  const title=document.getElementById(module+"FormTitle");
+  if(title) title.textContent="Registrar "+(module==="clientes"?"cliente":module==="productos"?"producto":"proveedor");
+  const save=document.getElementById(module+"Save");
+  if(save){save.textContent="＋ Guardar "+(module==="clientes"?"cliente":module==="productos"?"producto":"proveedor");save.disabled=true;}
+  const cancel=document.getElementById(module+"Cancel"); if(cancel) cancel.classList.add("hidden");
+  if(module==="ventas"){document.getElementById("veFecha").value=today();document.getElementById("veCantidad").value=1;updateSaleTotal();}
+}
+function capitalize(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function cancelEdit(module){clearForm(module);notify("Edición cancelada.");}
+function setEditMode(module,id){
+  document.getElementById(module+"EditId").value=id;
+  document.getElementById(module+"FormTitle").textContent="Actualizar "+(module==="clientes"?"cliente":module==="productos"?"producto":"proveedor");
+  const save=document.getElementById(module+"Save");save.textContent="↻ Actualizar registro";
+  document.getElementById(module+"Cancel").classList.remove("hidden");
+}
+
+function bindForm(module,fields,mapper){
+  document.getElementById("form"+capitalize(module)).addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(!formValid(module)) return;
+    const id=document.getElementById(module+"EditId").value;
+    const data=mapper(values(fields));
+    try {
+      const url = id ? `/api/${module}/${id}` : `/api/${module}`;
+      const method = id ? "PUT" : "POST";
+      const res = await authFetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || "Error al guardar en MySQL");
+      notify(id ? "Registro actualizado en MySQL." : "Registro guardado en MySQL.");
+      clearForm(module);
+      await loadFromDB();
+    } catch (err) {
+      if(err.message !== "No autorizado") notify("Error: " + err.message);
+    }
+  });
+}
+bindForm("clientes",["clCodigo","clIdentificacion","clNombre","clApellidos","clTelefono","clCorreo","clDireccion"],v=>({codigo:v.clCodigo,identificacion:v.clIdentificacion,nombre:v.clNombre,apellidos:v.clApellidos,telefono:v.clTelefono,correo:v.clCorreo,direccion:v.clDireccion}));
+bindForm("productos",["prCodigo","prNombre","prCategoria","prProveedor","prDescripcion","prCompra","prVenta","prStock"],v=>({codigo:v.prCodigo,nombre:v.prNombre,categoria:v.prCategoria,proveedor:v.prProveedor,descripcion:v.prDescripcion,compra:Number(v.prCompra),venta:Number(v.prVenta),stock:Number(v.prStock)}));
+bindForm("proveedores",["pvCodigo","pvNombre","pvNit","pvTelefono","pvCorreo","pvDireccion"],v=>({codigo:v.pvCodigo,nombre:v.pvNombre,nit:v.pvNit,telefono:v.pvTelefono,correo:v.pvCorreo,direccion:v.pvDireccion}));
+
+function refreshSalesOptions(){
+  const client=document.getElementById("veCliente"), product=document.getElementById("veProducto");
+  const oldClient=client.value,oldProduct=product.value;
+  client.innerHTML='<option value="">Seleccionar cliente</option>'+db.clientes.map(c=>`<option value="${c.id}">${escapeHTML(c.nombre+" "+c.apellidos)} · ${escapeHTML(c.codigo)}</option>`).join("");
+  product.innerHTML='<option value="">Seleccionar producto</option>'+db.productos.filter(p=>Number(p.stock)>0).map(p=>`<option value="${p.id}">${escapeHTML(p.nombre)} · Stock: ${p.stock}</option>`).join("");
+  if(db.clientes.some(c=>String(c.id)===oldClient)) client.value=oldClient;
+  if(db.productos.some(p=>String(p.id)===oldProduct&&Number(p.stock)>0)) product.value=oldProduct;
+  updateSaleTotal();
+}
+function refreshProductOptions(){
+  const select=document.getElementById("prProveedor"),old=select.value;
+  select.innerHTML='<option value="">Sin proveedor asignado</option>'+db.proveedores.map(p=>`<option value="${p.id}">${escapeHTML(p.nombre)}</option>`).join("");
+  if(db.proveedores.some(p=>String(p.id)===old)) select.value=old;
+}
+function updateSaleTotal(){
+  const product=db.productos.find(p=>String(p.id)===document.getElementById("veProducto").value);
+  const qty=Number(document.getElementById("veCantidad").value)||0;
+  document.getElementById("vePrecio").value=product?money(product.venta):"";
+  document.getElementById("veTotal").value=product?money(Number(product.venta)*qty):"";
+  const button=document.getElementById("ventasSave");
+  if(button) button.disabled=!formValid("ventas");
+}
+document.getElementById("veProducto").addEventListener("change",updateSaleTotal);
+
+document.getElementById("formVentas").addEventListener("submit",async event=>{
+  event.preventDefault(); if(!formValid("ventas")) return;
+  const product=db.productos.find(p=>String(p.id)===document.getElementById("veProducto").value);
+  const client=db.clientes.find(c=>String(c.id)===document.getElementById("veCliente").value);
+  const quantity=Number(document.getElementById("veCantidad").value);
+  if(!product||!client||Number(product.stock)<quantity){notify("No hay existencias suficientes para esta venta.");return;}
+  const sale={
+    codigo:document.getElementById("veCodigo").value.trim(),
+    fecha:document.getElementById("veFecha").value,
+    clienteId:client.id,
+    productoId:product.id,
+    producto:product.nombre,
+    cantidad:quantity,
+    precio:Number(product.venta),
+    total:Number(product.venta)*quantity
+  };
+  try {
+    const res = await authFetch("/api/ventas", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(sale)
+    });
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || "Error al registrar venta");
+    clearForm("ventas");
+    await loadFromDB();
+    notify("Venta registrada en MySQL e inventario actualizado.");
+  } catch (err) {
+    if(err.message !== "No autorizado") notify("Error: " + err.message);
+  }
+});
+
+function actionButtons(module,id){return `<div class="row-actions"><button class="mini" onclick="editRecord('${module}','${id}')">Editar</button><button class="mini delete" onclick="deleteRecord('${module}','${id}')">Eliminar</button></div>`;}
+function emptyRow(columns){return `<tr><td colspan="${columns}" class="empty">Todavía no hay registros en MySQL. Agrega el primero desde el formulario.</td></tr>`;}
+function renderTable(module,rows,columns,searchText=""){
+  const query=searchText.toLowerCase();
+  const filtered=rows.filter(row=>Object.values(row).join(" ").toLowerCase().includes(query));
+  return filtered.length?filtered.map(row=>`<tr>${columns(row)}<td>${actionButtons(module,row.id)}</td></tr>`).join(""):emptyRow(6);
+}
+function renderAll(){
+  document.getElementById("clientesRows").innerHTML=renderTable("clientes",db.clientes,r=>`<td>${escapeHTML(r.codigo)}</td><td>${escapeHTML(r.identificacion)}</td><td>${escapeHTML(r.nombre+" "+r.apellidos)}</td><td>${escapeHTML(r.telefono)}</td><td>${escapeHTML(r.correo)}</td>`,document.getElementById("clientesSearch").value);
+  document.getElementById("productosRows").innerHTML=renderTable("productos",db.productos,r=>`<td>${escapeHTML(r.codigo)}</td><td>${escapeHTML(r.nombre)}</td><td>${escapeHTML(r.categoria)}</td><td>${money(r.venta)}</td><td>${r.stock}</td>`,document.getElementById("productosSearch").value);
+  document.getElementById("proveedoresRows").innerHTML=renderTable("proveedores",db.proveedores,r=>`<td>${escapeHTML(r.codigo)}</td><td>${escapeHTML(r.nombre)}</td><td>${escapeHTML(r.nit)}</td><td>${escapeHTML(r.telefono)}</td><td>${escapeHTML(r.correo)}</td>`,document.getElementById("proveedoresSearch").value);
+  const saleQuery=document.getElementById("ventasSearch").value.toLowerCase();
+  const sales=db.ventas.filter(r=>Object.values(r).join(" ").toLowerCase().includes(saleQuery));
+  document.getElementById("ventasRows").innerHTML=sales.length?sales.map(r=>`<tr><td>${escapeHTML(r.codigo)}</td><td>${escapeHTML(r.fecha)}</td><td>${escapeHTML(r.cliente)}</td><td>${escapeHTML(r.producto)}</td><td>${r.cantidad}</td><td>${money(r.total)}</td><td><div class="row-actions"><button class="mini delete" onclick="deleteRecord('ventas','${r.id}')">Eliminar</button></div></td></tr>`).join(""):emptyRow(7);
+  const historyQuery=document.getElementById("historialSearch").value.toLowerCase();
+  const history=db.historial.filter(r=>Object.values(r).join(" ").toLowerCase().includes(historyQuery));
+  document.getElementById("historialRows").innerHTML=history.length?history.map(r=>`<tr><td>${escapeHTML(String(r.id).slice(0,8))}</td><td>${escapeHTML(r.fecha)}</td><td>${escapeHTML(r.producto)}</td><td>${escapeHTML(r.tipo)}</td><td>${r.cantidad}</td><td>${escapeHTML(r.detalle)}</td></tr>`).join(""):emptyRow(6);
+
+  if(isAdminUser()){
+    const userQuery=document.getElementById("usuariosSearch").value.toLowerCase();
+    const users=db.usuarios.filter(u=>Object.values(u).join(" ").toLowerCase().includes(userQuery));
+    document.getElementById("usuariosRows").innerHTML=users.length
+      ? users.map(u=>`<tr><td>${escapeHTML(u.usuario)}</td><td>${escapeHTML(u.nombre)}</td><td>${escapeHTML(u.rol)}</td><td><div class="row-actions"><button class="mini delete" onclick="deleteUserRecord('${u.id}')">Eliminar</button></div></td></tr>`).join("")
+      : emptyRow(4);
+    document.getElementById("usuariosCount").textContent=db.usuarios.length+" REGISTROS";
+  }
+
+  ["clientes","productos","proveedores","ventas"].forEach(m=>document.getElementById(m+"Count").textContent=db[m].length+" REGISTROS");
+  document.getElementById("statClientes").textContent=db.clientes.length;
+  document.getElementById("statProductos").textContent=db.productos.length;
+  document.getElementById("statVentas").textContent=db.ventas.length;
+  document.getElementById("statIngresos").textContent=money(db.ventas.reduce((sum,s)=>sum+Number(s.total||0),0));
+  refreshProductOptions();refreshSalesOptions();
+}
+["clientes","productos","proveedores","ventas","historial","usuarios"].forEach(module=>{
+  const input = document.getElementById(module+"Search");
+  if(input) input.addEventListener("input",renderAll);
+});
+
+function editRecord(module,id){
+  const row=db[module].find(r=>String(r.id)===String(id));if(!row)return;
+  if(module==="ventas"){notify("Las ventas confirmadas no se editan para proteger el historial.");return;}
+  const map={
+    clientes:{clCodigo:row.codigo,clIdentificacion:row.identificacion,clNombre:row.nombre,clApellidos:row.apellidos,clTelefono:row.telefono,clCorreo:row.correo,clDireccion:row.direccion},
+    productos:{prCodigo:row.codigo,prNombre:row.nombre,prCategoria:row.categoria,prProveedor:row.proveedor,prDescripcion:row.descripcion,prCompra:row.compra,prVenta:row.venta,prStock:row.stock},
+    proveedores:{pvCodigo:row.codigo,pvNombre:row.nombre,pvNit:row.nit,pvTelefono:row.telefono,pvCorreo:row.correo,pvDireccion:row.direccion}
+  }[module];
+  if(module==="productos")refreshProductOptions();
+  Object.entries(map).forEach(([field,value])=>{const el=document.getElementById(field);if(el)el.value=value??"";});
+  setEditMode(module,id);
+  (formFields[module]||[]).forEach(fieldValid);
+  document.getElementById(module+"Save").disabled=!formValid(module);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function deleteRecord(module,id){
+  const row=db[module].find(r=>String(r.id)===String(id));if(!row)return;
+  if(module==="productos"&&db.ventas.some(v=>v.productoId===row.id)){notify("No se puede eliminar: el producto tiene ventas asociadas.");return;}
+  if(module==="clientes"&&db.ventas.some(v=>v.clienteId===row.id)){notify("No se puede eliminar: el cliente tiene ventas asociadas.");return;}
+  if(module==="proveedores"&&db.productos.some(p=>p.proveedor===row.id)){notify("No se puede eliminar: el proveedor está asociado a productos.");return;}
+  if(!confirm("¿Estás seguro de que deseas eliminar este registro?"))return;
+  try {
+    const res = await authFetch(`/api/${module}/${id}`, { method: "DELETE" });
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || "Error al eliminar");
+    await loadFromDB();
+    notify("Registro eliminado de MySQL.");
+  } catch (err) {
+    if(err.message !== "No autorizado") notify("Error: " + err.message);
+  }
+}
+
+function exportData(module,format){
+  const data=db[module];
+  if(!data.length){notify("No hay datos para exportar.");return;}
+  let content,type,extension;
+  if(format==="json"){
+    content=JSON.stringify(data,null,2);type="application/json;charset=utf-8";extension="json";
+  }else{
+    const headers=Object.keys(data[0]);
+    const quote=value=>`"${String(value??"").replace(/"/g,'""')}"`;
+    content=[headers.map(quote).join(","),...data.map(row=>headers.map(key=>quote(row[key])).join(","))].join("\r\n");
+    type="text/csv;charset=utf-8";extension="csv";
+  }
+  const blob=new Blob(["\uFEFF",content],{type});
+  const url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download=`celfrank_${module}.${extension}`;link.click();
+  URL.revokeObjectURL(url);notify("Archivo "+extension.toUpperCase()+" exportado.");
+}
+
+document.getElementById("veFecha").value=today();
+document.getElementById("veFecha").max=today();
+clearForm("clientes");clearForm("productos");clearForm("proveedores");clearForm("ventas");
+
+if(getToken()){
+  showApp(getSavedUser());
+  loadFromDB();
+} else {
+  showLogin();
+}
+</script>
+</body>
+</html>
